@@ -1,0 +1,551 @@
+/* ==========================================================================
+   SynchroServe — Advanced Scroll Animations System
+   Every section, card, heading, and element animates in from bottom
+   ========================================================================== */
+
+/* ─────────────────────────────────────────────
+   CORE SCROLL-REVEAL ENGINE
+   Elements start hidden, JS adds .ss-visible
+───────────────────────────────────────────── */
+
+/* Base hidden state for all animated elements */
+[data-anim] {
+    opacity: 0;
+    will-change: transform, opacity;
+}
+
+/* ── Slide up (default – used on almost everything) ── */
+[data-anim="up"] {
+    transform: translateY(60px);
+    transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+[data-anim="up"].ss-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* ── Slide up + slight zoom ── */
+[data-anim="up-zoom"] {
+    transform: translateY(50px) scale(0.95);
+    transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+}
+[data-anim="up-zoom"].ss-visible {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+}
+
+/* ── Slide from left ── */
+[data-anim="left"] {
+    transform: translateX(-70px) translateY(20px);
+    transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+}
+[data-anim="left"].ss-visible {
+    opacity: 1;
+    transform: translateX(0) translateY(0);
+}
+
+/* ── Slide from right ── */
+[data-anim="right"] {
+    transform: translateX(70px) translateY(20px);
+    transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+}
+[data-anim="right"].ss-visible {
+    opacity: 1;
+    transform: translateX(0) translateY(0);
+}
+
+/* ── Fade zoom in ── */
+[data-anim="zoom"] {
+    transform: scale(0.88) translateY(30px);
+    transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+[data-anim="zoom"].ss-visible {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+}
+
+/* ── Flip up (cards) ── */
+[data-anim="flip-up"] {
+    transform: perspective(600px) rotateX(25deg) translateY(40px);
+    transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+[data-anim="flip-up"].ss-visible {
+    opacity: 1;
+    transform: perspective(600px) rotateX(0deg) translateY(0);
+}
+
+/* ── Bounce up (stats / counters / badges) ── */
+[data-anim="bounce"] {
+    transform: translateY(80px) scale(0.9);
+    transition: opacity 0.6s cubic-bezier(0.34, 1.56, 0.64, 1),
+                transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+[data-anim="bounce"].ss-visible {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+}
+
+/* ── Stagger delays via data-delay ── */
+[data-delay="100"] { transition-delay: 0.1s !important; }
+[data-delay="150"] { transition-delay: 0.15s !important; }
+[data-delay="200"] { transition-delay: 0.2s !important; }
+[data-delay="250"] { transition-delay: 0.25s !important; }
+[data-delay="300"] { transition-delay: 0.3s !important; }
+[data-delay="350"] { transition-delay: 0.35s !important; }
+[data-delay="400"] { transition-delay: 0.4s !important; }
+[data-delay="450"] { transition-delay: 0.45s !important; }
+[data-delay="500"] { transition-delay: 0.5s !important; }
+[data-delay="550"] { transition-delay: 0.55s !important; }
+[data-delay="600"] { transition-delay: 0.6s !important; }
+[data-delay="700"] { transition-delay: 0.7s !important; }
+[data-delay="800"] { transition-delay: 0.8s !important; }
+
+/* ─────────────────────────────────────────────
+   SECTION ENTRANCE WRAPPERS
+   Each section gets a subtle lift on enter
+───────────────────────────────────────────── */
+
+section {
+    position: relative;
+}
+
+/* ─────────────────────────────────────────────
+   SECTION TAG / BADGE ANIMATION
+───────────────────────────────────────────── */
+.section-tag[data-anim] {
+    letter-spacing: 0.12em;
+}
+
+/* ─────────────────────────────────────────────
+   HEADING LINE REVEAL
+   Words slide up with a clip mask effect
+───────────────────────────────────────────── */
+.heading-reveal-wrap {
+    overflow: hidden;
+    display: inline-block;
+}
+
+/* ─────────────────────────────────────────────
+   NUMBER COUNTER HIGHLIGHT
+───────────────────────────────────────────── */
+.stat-num {
+    display: inline-block;
+    transition: color 0.4s ease;
+}
+
+/* ─────────────────────────────────────────────
+   PROGRESS BAR ANIMATION (for skill bars)
+───────────────────────────────────────────── */
+.progress-fill {
+    width: 0 !important;
+    transition: width 1.2s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+.progress-fill.ss-visible {
+    width: var(--target-width) !important;
+}
+
+/* ─────────────────────────────────────────────
+   LINE DRAW EFFECT (decorative dividers)
+───────────────────────────────────────────── */
+.line-draw[data-anim] {
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+                opacity 0.5s ease;
+}
+.line-draw[data-anim].ss-visible {
+    opacity: 1;
+    transform: scaleX(1);
+}
+
+/* ─────────────────────────────────────────────
+   CARD HOVER LIFT — enhanced
+───────────────────────────────────────────── */
+.course-card,
+.why-card,
+.support-card,
+.program-card,
+.review-card,
+.program-stat-card {
+    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 0.4s ease !important;
+}
+
+.course-card:hover,
+.why-card:hover,
+.support-card:hover,
+.program-card:hover {
+    transform: translateY(-10px) scale(1.02) !important;
+    box-shadow: 0 24px 60px rgba(37, 99, 235, 0.18) !important;
+}
+
+.review-card:hover {
+    transform: translateY(-8px) !important;
+    box-shadow: 0 20px 50px rgba(37, 99, 235, 0.15) !important;
+}
+
+.program-stat-card:hover {
+    transform: translateY(-6px) scale(1.04) !important;
+    box-shadow: 0 20px 40px rgba(37, 99, 235, 0.2) !important;
+}
+
+/* ─────────────────────────────────────────────
+   HERO SECTION — staggered entrance
+───────────────────────────────────────────── */
+.hero-tagline-anim {
+    opacity: 0;
+    transform: translateY(30px);
+    animation: heroItemIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
+}
+.hero-title-anim {
+    opacity: 0;
+    transform: translateY(40px);
+    animation: heroItemIn 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.4s both;
+}
+.hero-desc-anim {
+    opacity: 0;
+    transform: translateY(40px);
+    animation: heroItemIn 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.6s both;
+}
+.hero-ctas-anim {
+    opacity: 0;
+    transform: translateY(30px);
+    animation: heroItemIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.8s both;
+}
+.hero-stats-anim {
+    opacity: 0;
+    transform: translateY(30px);
+    animation: heroItemIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) 1s both;
+}
+.hero-image-anim {
+    opacity: 0;
+    transform: translateX(60px) scale(0.97);
+    animation: heroImageIn 1s cubic-bezier(0.22, 1, 0.36, 1) 0.5s both;
+}
+
+@keyframes heroItemIn {
+    to { opacity: 1; transform: translateY(0); }
+}
+@keyframes heroImageIn {
+    to { opacity: 1; transform: translateX(0) scale(1); }
+}
+
+/* ─────────────────────────────────────────────
+   STAT NUMBERS — count-up visual pulse
+───────────────────────────────────────────── */
+@keyframes statPulse {
+    0%   { transform: scale(1); }
+    40%  { transform: scale(1.15); }
+    100% { transform: scale(1); }
+}
+.stat-item.ss-visible .stat-num {
+    animation: statPulse 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+/* ─────────────────────────────────────────────
+   FAQ ITEMS — slide up stagger
+───────────────────────────────────────────── */
+.faq-item[data-anim].ss-visible {
+    opacity: 1;
+}
+
+/* ─────────────────────────────────────────────
+   LOGO / PARTNER STRIP — scale + fade
+───────────────────────────────────────────── */
+.partner-logo[data-anim],
+.program-logo-item[data-anim] {
+    transform: translateY(40px) scale(0.9);
+    transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.partner-logo[data-anim].ss-visible,
+.program-logo-item[data-anim].ss-visible {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+}
+
+/* ─────────────────────────────────────────────
+   GALLERY IMAGES — tilt + rise
+───────────────────────────────────────────── */
+.gallery-item[data-anim] {
+    transform: translateY(50px) rotate(-1.5deg);
+    transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.gallery-item[data-anim].ss-visible {
+    opacity: 1;
+    transform: translateY(0) rotate(0deg);
+}
+.gallery-item:nth-child(even)[data-anim] {
+    transform: translateY(50px) rotate(1.5deg);
+}
+.gallery-item:nth-child(even)[data-anim].ss-visible {
+    transform: translateY(0) rotate(0deg);
+}
+
+/* ─────────────────────────────────────────────
+   CONTACT FORM — grouped field entrance
+───────────────────────────────────────────── */
+.form-group[data-anim] {
+    transform: translateY(30px) translateX(-15px);
+    transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.form-group[data-anim].ss-visible {
+    opacity: 1;
+    transform: translateY(0) translateX(0);
+}
+
+/* ─────────────────────────────────────────────
+   ABOUT FEATURE ITEMS — stagger left
+───────────────────────────────────────────── */
+.about-feature-item[data-anim] {
+    transform: translateX(-40px) translateY(20px);
+    transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.about-feature-item[data-anim].ss-visible {
+    opacity: 1;
+    transform: translateX(0) translateY(0);
+}
+
+/* ─────────────────────────────────────────────
+   MAP SECTION — scale reveal
+───────────────────────────────────────────── */
+.google-map-container[data-anim] {
+    transform: translateY(40px) scale(0.97);
+    transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.google-map-container[data-anim].ss-visible {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+}
+
+/* ─────────────────────────────────────────────
+   FOOTER COLUMNS — stagger up
+───────────────────────────────────────────── */
+.footer-brand-col[data-anim],
+.footer-links-col[data-anim] {
+    transform: translateY(40px);
+    transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.footer-brand-col[data-anim].ss-visible,
+.footer-links-col[data-anim].ss-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* ─────────────────────────────────────────────
+   REVIEW / TESTIMONIAL CARDS
+───────────────────────────────────────────── */
+.review-card[data-anim] {
+    transform: translateY(50px) scale(0.96);
+    transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.review-card[data-anim].ss-visible {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+}
+
+/* ─────────────────────────────────────────────
+   PLACEMENT LOGOS — wave entrance
+───────────────────────────────────────────── */
+.placement-logo[data-anim] {
+    transform: translateY(35px) scale(0.85);
+    transition: opacity 0.55s cubic-bezier(0.34, 1.56, 0.64, 1),
+                transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.placement-logo[data-anim].ss-visible {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+}
+
+/* ─────────────────────────────────────────────
+   SECTION DIVIDER LINES
+───────────────────────────────────────────── */
+.section-divider {
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--primary), transparent);
+    transform: scaleX(0);
+    transform-origin: center;
+    transition: transform 1s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.section-divider.ss-visible {
+    transform: scaleX(1);
+}
+
+/* ─────────────────────────────────────────────
+   SUPPORT / SERVICES ICON BOUNCE
+───────────────────────────────────────────── */
+.support-icon,
+.why-icon {
+    transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.support-card:hover .support-icon,
+.why-card:hover .why-icon {
+    transform: translateY(-6px) scale(1.1) rotate(-5deg);
+}
+
+/* ─────────────────────────────────────────────
+   CTA BUTTON PULSE ANIMATION (hero buttons)
+───────────────────────────────────────────── */
+@keyframes ctaPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.5); }
+    50%       { box-shadow: 0 0 0 12px rgba(37, 99, 235, 0); }
+}
+.btn-primary.btn-large {
+    animation: ctaPulse 2.5s ease-in-out 2s infinite;
+}
+
+/* ─────────────────────────────────────────────
+   SCROLL PROGRESS INDICATOR
+───────────────────────────────────────────── */
+#scroll-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 3px;
+    width: 0%;
+    background: linear-gradient(90deg, #2563eb, #7c3aed, #60a5fa);
+    z-index: 9999;
+    transition: width 0.1s linear;
+    border-radius: 0 2px 2px 0;
+}
+
+/* ─────────────────────────────────────────────
+   CURSOR DOT (desktop only)
+───────────────────────────────────────────── */
+#cursor-dot {
+    width: 8px;
+    height: 8px;
+    background: var(--primary);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9998;
+    transition: transform 0.1s ease;
+    display: none;
+}
+#cursor-ring {
+    width: 30px;
+    height: 30px;
+    border: 2px solid rgba(37, 99, 235, 0.5);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9997;
+    transition: all 0.15s ease;
+    display: none;
+}
+/* The custom cursor effect has been disabled to preserve the browser default pointer. */
+
+/* ─────────────────────────────────────────────
+   SECTION ENTRANCE OVERLAY SWIPE (wipe effect)
+───────────────────────────────────────────── */
+.section-wipe::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
+    transform: scaleX(1);
+    transform-origin: right;
+    transition: transform 0.9s cubic-bezier(0.77, 0, 0.18, 1);
+    z-index: 5;
+    pointer-events: none;
+    border-radius: inherit;
+}
+.section-wipe.ss-visible::after {
+    transform: scaleX(0);
+}
+
+/* ─────────────────────────────────────────────
+   CIRCULAR BADGE SPIN
+───────────────────────────────────────────── */
+.circular-badge[data-anim] {
+    transform: scale(0) rotate(-90deg);
+    transition: opacity 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) 0.5s,
+                transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) 0.5s;
+}
+.circular-badge[data-anim].ss-visible {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+}
+
+/* ─────────────────────────────────────────────
+   GLASS CARD BADGE (hero)
+───────────────────────────────────────────── */
+.badge-card[data-anim] {
+    transform: translateY(20px) scale(0.9);
+    transition: opacity 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) 0.9s,
+                transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) 0.9s;
+}
+.badge-card[data-anim].ss-visible {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+}
+
+/* ─────────────────────────────────────────────
+   CONTACT INFO BLOCK
+───────────────────────────────────────────── */
+.contact-info-item[data-anim] {
+    transform: translateX(-30px) translateY(15px);
+    transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.contact-info-item[data-anim].ss-visible {
+    opacity: 1;
+    transform: translateX(0) translateY(0);
+}
+
+/* ─────────────────────────────────────────────
+   PLACEMENTS SECTION COMPANY LOGOS
+───────────────────────────────────────────── */
+.placements-grid .company-logo[data-anim],
+.logo-grid-item[data-anim] {
+    transform: translateY(30px) scale(0.9);
+    transition: opacity 0.5s cubic-bezier(0.34, 1.56, 0.64, 1),
+                transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.placements-grid .company-logo[data-anim].ss-visible,
+.logo-grid-item[data-anim].ss-visible {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+}
+
+/* ─────────────────────────────────────────────
+   REDUCE MOTION SUPPORT
+───────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+    [data-anim] {
+        transition: opacity 0.3s ease !important;
+        transform: none !important;
+    }
+    [data-anim].ss-visible {
+        opacity: 1;
+        transform: none !important;
+    }
+    .hero-tagline-anim,
+    .hero-title-anim,
+    .hero-desc-anim,
+    .hero-ctas-anim,
+    .hero-stats-anim,
+    .hero-image-anim {
+        animation: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+    }
+    .btn-primary.btn-large {
+        animation: none !important;
+    }
+    #scroll-progress { display: none; }
+    #cursor-dot, #cursor-ring { display: none !important; }
+}
